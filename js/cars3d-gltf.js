@@ -32,7 +32,14 @@
     { n: 'فولكان X',      p: 2250, t: 'c', f: 'q/SportsCar2',    w: 1.92, l: 4.3, cls: 'رياضية' },
     { n: 'أوريون SUV',    p: 2500, t: 'c', f: 'q/SUV',           w: 1.98, l: 4.3, cls: 'SUV' },
     { n: 'أوريون تاكسي',  p: 2700, t: 'c', f: 'q/Taxi',          w: 1.88, l: 4.2, cls: 'تاكسي' },
-    { n: 'أوريون كوب',    p: 3000, t: 'c', f: 'q/Cop',           w: 1.92, l: 4.3, cls: 'كوبي' }
+    { n: 'أوريون كوب',    p: 3000, t: 'c', f: 'q/Cop',           w: 1.92, l: 4.3, cls: 'كوبي' },
+
+    { n: 'ريد ستريب',     p: 2300, t: 'd', tex: 0, f: 'style/s1',    w: 1.92, l: 4.3, cls: 'جي تي رياضية', img: 'img/style/s1.png' },
+    { n: 'جيب الجبل',      p: 2000, t: 'd', tex: 0, f: 'style/s2', w: 1.65, l: 3.1, cls: 'أوف رود', img: 'img/style/s2.png' },
+    { n: 'جولد ماسل',      p: 2600, t: 'd', tex: 0, f: 'style/s3',     w: 1.90, l: 4.2, cls: 'ماسل كار', img: 'img/style/s3.png' },
+    { n: 'فورمولا بلو',    p: 3500, t: 'd', tex: 1, f: 't/vehicle-drag-racer', w: 1.55, l: 3.1, cls: 'فورمولا',  col: 0x1c5bd6, img: 'img/style/s4.png' },
+    { n: 'ميني كلاسيك',    p: 2100, t: 'd', tex: 0, f: 'style/s5',w: 1.78, l: 3.8, cls: 'كلاسيك', img: 'img/style/s5.png' },
+    { n: 'بيربل كوبيه',    p: 2900, t: 'd', tex: 0, f: 'sedan-sports',    w: 1.82, l: 4.0, cls: 'كوبيه',        col: 0x7a2fd0, img: 'img/style/s6.png' }
   ];
 
   /* prices brought down to what a kid actually earns in a couple of levels */
@@ -61,16 +68,47 @@
   ];
 
   var cache = {}, pend = {};
+
+  /* the ستايل cars are shipped as base64 parts (models/style/<k>.b64.N.txt)
+     and rebuilt in the browser, so they need no binary upload */
+  function b64bytes(s) {
+    var b = atob(s), u = new Uint8Array(b.length), i;
+    for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  function loadParts(base, done, fail) {
+    var parts = [], i = 0;
+    function step() {
+      fetch(MD + base + '.b64.' + i + '.txt', { cache: 'force-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('no part ' + i);
+        return r.text();
+      }).then(function (t) { parts.push(t.replace(/\s+/g, '')); i += 1; step(); })
+        .catch(function () {
+          if (!parts.length) { fail(); return; }
+          try {
+            var u = b64bytes(parts.join(''));
+            new T.GLTFLoader().parse(u.buffer, '', function (g) { done(g.scene); }, function () { fail(); });
+          } catch (e) { fail(); }
+        });
+    }
+    step();
+  }
+
   function load(dir, file, cb) {
     var key = (dir ? dir + '/' : '') + file;
     if (cache[key]) { cb(cache[key]); return; }
     if (pend[key]) { pend[key].push(cb); return; }
     pend[key] = [cb];
-    new T.GLTFLoader().load(MD + key + '.glb', function (g) {
-      cache[key] = g.scene;
+    var done = function (scene) {
+      cache[key] = scene;
       var q = pend[key] || []; pend[key] = null;
-      q.forEach(function (f) { try { f(g.scene); } catch (e) {} });
-    }, undefined, function () { pend[key] = null; });
+      q.forEach(function (f) { try { f(scene); } catch (e) {} });
+    };
+    var fail = function () {
+      new T.GLTFLoader().load(MD + key + '.glb', function (g) { done(g.scene); }, undefined, function () { pend[key] = null; });
+    };
+    if (key.indexOf('style/') === 0) loadParts(key, done, fail);
+    else fail();
   }
 
   /* calm the baked toy textures: less saturated, a touch lighter (problem 7) */
@@ -156,8 +194,10 @@
 
   function tint(holder, color) {
     var hex = toHex(color), f = finCode();
+    if (holder.userData.fixCol != null) hex = holder.userData.fixCol;
     holder.userData.bodyMats.forEach(function (m) {
-      if (!m || !m.color || m.map) return;
+      if (!m || !m.color) return;
+      if (m.map) { if (holder.userData.fixCol == null) return; m.map = null; }
       m.color.setHex(hex);
       if (m.metalness == null) return;
       if (f === 'm') { m.metalness = .05; m.roughness = .86; }
@@ -377,7 +417,7 @@ function addGlow(m,slot,fz,F,def){
 
   CARS.length = 0;
   MODELS.forEach(function (m) {
-    CARS.push({ n: m.n, p: m.p, k: 'model', w: m.w, l: m.l, cls: m.cls, tier: m.t, tex: m.tex ? 1 : 0 });
+    CARS.push({ n: m.n, p: m.p, k: 'model', w: m.w, l: m.l, cls: m.cls, tier: m.t, tex: m.tex ? 1 : 0, img: m.img || '' });
   });
 
   function placeholder(cfg) {
@@ -393,6 +433,7 @@ function addGlow(m,slot,fz,F,def){
     var g;
     if (cache[cfg.f]) {
       g = prep(cache[cfg.f], cfg);
+      if (cfg.col != null) g.userData.fixCol = cfg.col;
       tint(g, color);
       if (!cfg.h) {
         var bb = new T.Box3().setFromObject(g), sz = bb.getSize(new T.Vector3());
