@@ -124,3 +124,48 @@
   function boot(){place();watch();addSet()}
   if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+
+/* TURBO KIDS: phone back button goes one step back inside the game (browser + installed app). */
+(function(){
+  if(window.__tkBack) return; window.__tkBack=1;
+  var D=document, stk=[], cur='pre', skip=0, NOSTACK={pre:1,hud:1,res:1,gp:1,pz:1};
+  function scr(){var e=D.querySelector('.scr.on');return e?e.id:cur}
+  function guard(){try{history.pushState({tkg:1},'',location.href)}catch(e){}}
+  try{history.replaceState({tkb:1},'',location.href);guard()}catch(e){return}
+  function wrap(){
+    var o=window.show; if(typeof o!=='function'||o.__tkw) return;
+    var w=function(id){
+      var from=scr();
+      if(!skip&&id!==from){
+        if(id==='home') stk=[];
+        else if(!NOSTACK[from]&&stk[stk.length-1]!==from) stk.push(from);
+      }
+      cur=id;
+      return o.apply(this,arguments);
+    };
+    w.__tkw=1; window.show=w;
+  }
+  function closeMdl(){
+    var m=[].slice.call(D.querySelectorAll('.tk-mdl,.mdl,.modal,.tk-sheet')).filter(function(e){var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&(e.offsetParent!==null||c.position==='fixed')}).pop();
+    if(!m) return false;
+    try{m.click()}catch(e){}
+    if(D.body.contains(m)) m.remove();
+    return true;
+  }
+  function back(){
+    if(closeMdl()) return;
+    var s=scr(), pz=D.getElementById('pz');
+    if(pz&&pz.classList.contains('on')){try{pause(0)}catch(e){}return}
+    if(s==='hud'){try{pause(1);return}catch(e){}}
+    var prev=stk.pop();
+    if(!prev&&s!=='home'&&s!=='pre') prev='home';
+    if(prev){skip=1;try{go(prev)}catch(e){try{show(prev)}catch(e2){}}skip=0;return}
+    // at the home screen: really leave (past our guard entry)
+    window.__tkLeaving=1; history.go(-2);
+  }
+  addEventListener('popstate',function(e){
+    if(window.__tkLeaving) return;
+    guard(); back();
+  });
+  wrap(); addEventListener('load',wrap);
+})();
