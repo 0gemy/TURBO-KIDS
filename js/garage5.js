@@ -8,7 +8,8 @@
   var TIERS = [
     { id: 'b', n: 'لعبة', e: 'car', g: 'go', d: 'عربيات خفيفة وسهلة للبداية' },
     { id: 'a', n: 'سباق', e: 'flag', g: 'gc', d: 'أسرع وأقوى، شكل رياضي' },
-    { id: 'c', n: 'فخمة', e: 'crown', g: 'gp', d: 'أفخم عربيات في اللعبة' }
+    { id: 'c', n: 'فخمة', e: 'crown', g: 'gp', d: 'أفخم عربيات في اللعبة' },
+    { id: 'd', n: 'ستايل', e: 'spark', g: 'gc', d: 'عربيات بشكل كرتوني لامع' }
   ];
   var SLOTS = [
     { id: 'head', n: 'أنوار', e: 'lamp' },
@@ -169,11 +170,15 @@
     var c = CARS[pv] || CARS[0], own = owned(pv), eq = S.car === pv, L = carList();
     var nm = document.getElementById('g4nm'); if (!nm) return;
     nm.textContent = c.n;
+    var gi = document.getElementById('g4img'), gcv = document.getElementById('g4cv');
+    var cimg = (window.TKSIMG && /^img\/style\/(\w+)\.png$/.test(c.img || '') && TKSIMG[RegExp.$1]) || c.img;
+    if (gi && gcv) { if (cimg) { if (gi.getAttribute('src') !== cimg) gi.src = cimg; gi.style.display = 'block'; gcv.style.visibility = 'hidden'; } else { gi.style.display = 'none'; gcv.style.visibility = ''; } }
     document.getElementById('g4cl').textContent = (L.indexOf(pv) + 1) + ' / ' + L.length + (c.cls ? ' · ' + c.cls : '');
     document.getElementById('g4coins').innerHTML = money(S.coins);
     document.getElementById('g4badge').innerHTML = eq ? '<span class="g4-pill ok">' + ic('check', 'gg') + ' عربيتك</span>'
       : own ? '<span class="g4-pill ok">' + ic('check', 'gg') + ' بتاعتك</span>'
         : '<span class="g4-pill gold">' + ic('gem', 'gc') + ' ' + c.p + '</span>';
+    var pt = document.querySelector('.g4-tool[data-a="paint"]'); if (pt) pt.style.display = c.img ? 'none' : '';
     var ct = cta(), btn = document.getElementById('g4cta');
     btn.className = 'g4-cta ' + ct.cls; btn.innerHTML = ct.txt; btn.dataset.act = ct.act;
     document.getElementById('g4tiers').innerHTML = TIERS.map(function (t) {
@@ -321,7 +326,7 @@
     '<span class="g4-coins" id="g4coins"></span></div>' +
     '<div class="g4-tiers" id="g4tiers"></div>' +
     '<div class="g4-tdesc" id="g4tdesc"></div>' +
-    '<div class="g4-stage"><canvas id="g4cv" data-a="stage"></canvas>' +
+    '<div class="g4-stage"><canvas id="g4cv" data-a="stage"></canvas><img id="g4img" class="g4-img" alt="" draggable="false">' +
     '<div class="g4-name"><b id="g4nm">—</b><small id="g4cl">—</small></div>' +
     '<button class="g4-nav r" data-n="1" aria-label="السابقة">‹</button>' +
     '<button class="g4-nav l" data-n="-1" aria-label="التالية">›</button>' +
@@ -333,7 +338,7 @@
     '<button class="g4-tool" data-a="addons">' + ic('puzzle', 'gc') + '<b>إضافات</b></button>' +
     '<button class="g4-tool" data-a="designs">' + ic('gem', 'gc') + '<b>تصاميمي</b></button></div></div>' +
     '<div class="g4-panel" id="g4panel"><div class="g4-ph" id="g4ph"></div><div class="g4-pb" id="g4pb"></div></div>' +
-    '<div class="g4-intro" id="g4intro"><div class="g4-icard"><b>الكراج فيه ٣ أقسام</b>' +
+    '<div class="g4-intro" id="g4intro"><div class="g4-icard"><b>الكراج فيه ٤ أقسام</b>' +
     TIERS.map(function (t) { return '<div class="g4-irow">' + ic(t.e, t.g) + '<span><b>' + t.n + '</b><small>' + t.d + '</small></span></div>'; }).join('') +
     '<div class="g4-irow">' + ic('puzzle', 'gc') + '<span><b>الإضافات واللون</b><small>غيّر شكل عربيتك وشوفها قبل ما تشتري</small></span></div>' +
     '<button class="g4-iyes" data-a="introok">يلا نشوف</button></div></div>' +
