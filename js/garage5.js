@@ -125,9 +125,9 @@
     var cv = document.getElementById('g4cv'); if (!cv) return;
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
-    if (R3.domElement.width !== Math.floor(w * Math.min(devicePixelRatio || 1, 2)) || R3.__h !== h) {
+    if (R3.domElement.width !== Math.floor(w * Math.min(devicePixelRatio || 1, 1.5)) || R3.__h !== h) {
       R3.__h = h;
-      R3.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      R3.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       R3.setSize(w, h, false);
       fitCam(CAM, MDL, w / h, new T.Vector3(-.62, .30, -1));
     }
@@ -306,9 +306,18 @@
     spin = 3.55; spinT = null; vel = 0; fill();
   }
 
+  /* warm only the cars in the open section: building every car in the game (31 of
+     them, six of the heavy ستايل models) right after the garage opens is what made
+     the showroom stutter on a phone. The rest load when their section is opened. */
   function warm() {
-    var L = carList().concat(CARS.map(function (c, i) { return i; })), k = 0;
-    (function step() { if (k >= L.length) return; try { var m = buildCarGroup(L[k++], S.color); dispose(m); } catch (e) {} setTimeout(step, 90); })();
+    var L = carList(), k = 0;
+    (function step() {
+      if (k >= L.length) return;
+      var g = document.getElementById('garage');
+      if (!g || !g.classList.contains('on')) return;
+      try { var m = buildCarGroup(L[k++], S.color); dispose(m); } catch (e) {}
+      setTimeout(step, 140);
+    })();
   }
 
   window.__rgTheme = function (t) { var g = document.querySelector('.g4'); if (g) g.setAttribute('data-th', t || 'b'); };
