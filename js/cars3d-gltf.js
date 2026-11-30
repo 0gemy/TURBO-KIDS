@@ -76,7 +76,35 @@
     for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u;
   }
+  /* how many base64 parts each ستايل model has: fetching them together means one
+     round trip instead of one per part (the old code also probed one part past the
+     end, which cost an extra 404 per car) */
+  var PARTN = { 'style/s1': 2, 'style/s2': 3, 'style/s3': 2, 'style/s4': 3, 'style/s5': 3, 'style/s6': 2 };
+  function parseParts(txts, done, fail) {
+    try {
+      var u = b64bytes(txts.join(''));
+      new T.GLTFLoader().parse(u.buffer, '', function (g) { done(g.scene); }, function () { fail(); });
+    } catch (e) { fail(); }
+  }
   function loadParts(base, done, fail) {
+    var n = PARTN[base];
+    if (n) {
+      var jobs = [];
+      for (var i = 0; i < n; i++) jobs.push(
+        fetch(MD + base + '.b64.' + i + '.txt', { cache: 'force-cache' }).then(function (r) {
+          if (!r.ok) throw new Error('missing part');
+          return r.text();
+        })
+      );
+      Promise.all(jobs).then(function (ts) {
+        parseParts(ts.map(function (t) { return t.replace(/\s+/g, ''); }), done, fail);
+      }).catch(function () { probeParts(base, done, fail); });
+      return;
+    }
+    probeParts(base, done, fail);
+  }
+  /* unknown model: walk the parts one by one until one is missing */
+  function probeParts(base, done, fail) {
     var parts = [], i = 0;
     function step() {
       fetch(MD + base + '.b64.' + i + '.txt', { cache: 'force-cache' }).then(function (r) {
@@ -85,10 +113,7 @@
       }).then(function (t) { parts.push(t.replace(/\s+/g, '')); i += 1; step(); })
         .catch(function () {
           if (!parts.length) { fail(); return; }
-          try {
-            var u = b64bytes(parts.join(''));
-            new T.GLTFLoader().parse(u.buffer, '', function (g) { done(g.scene); }, function () { fail(); });
-          } catch (e) { fail(); }
+          parseParts(parts, done, fail);
         });
     }
     step();
@@ -107,7 +132,15 @@
     var fail = function () {
       new T.GLTFLoader().load(MD + key + '.glb', function (g) { done(g.scene); }, undefined, function () { pend[key] = null; });
     };
-    if (key.indexOf('style/') === 0) loadParts(key, done, fail);
+    /* ستايل models ship only as parts, so a failed load retries instead of asking for a .glb */
+    var styleFail = function () {
+      pend[key] = null;
+      var n = (cache.__r && cache.__r[key]) || 0;
+      if (n >= 3) return;
+      cache.__r = cache.__r || {}; cache.__r[key] = n + 1;
+      setTimeout(function () { load(dir, file, cb); }, 1200);
+    };
+    if (key.indexOf('style/') === 0) loadParts(key, done, styleFail);
     else fail();
   }
 
