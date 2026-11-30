@@ -37,9 +37,9 @@
     { n: 'ريد ستريب',     p: 2300, t: 'd', tex: 0, f: 'style/s1',    w: 1.92, l: 4.3, cls: 'جي تي رياضية', img: 'img/style/s1.png' },
     { n: 'جيب الجبل',      p: 2000, t: 'd', tex: 0, f: 'style/s2', w: 1.65, l: 3.1, cls: 'أوف رود', img: 'img/style/s2.png' },
     { n: 'جولد ماسل',      p: 2600, t: 'd', tex: 0, f: 'style/s3',     w: 1.90, l: 4.2, cls: 'ماسل كار', img: 'img/style/s3.png' },
-    { n: 'فورمولا بلو',    p: 3500, t: 'd', tex: 1, f: 't/vehicle-drag-racer', w: 1.55, l: 3.1, cls: 'فورمولا',  col: 0x1c5bd6, img: 'img/style/s4.png' },
+    { n: 'فورمولا بلو',    p: 3500, t: 'd', tex: 0, f: 'style/s4', w: 1.55, l: 3.6, cls: 'فورمولا', img: 'img/style/s4.png' },
     { n: 'ميني كلاسيك',    p: 2100, t: 'd', tex: 0, f: 'style/s5',w: 1.78, l: 3.8, cls: 'كلاسيك', img: 'img/style/s5.png' },
-    { n: 'بيربل كوبيه',    p: 2900, t: 'd', tex: 0, f: 'sedan-sports',    w: 1.82, l: 4.0, cls: 'كوبيه',        col: 0x7a2fd0, img: 'img/style/s6.png' }
+    { n: 'بيربل كوبيه',    p: 2900, t: 'd', tex: 0, f: 'style/s6',    w: 1.82, l: 4.0, cls: 'كوبيه',        img: 'img/style/s6.png' }
   ];
 
   /* prices brought down to what a kid actually earns in a couple of levels */
