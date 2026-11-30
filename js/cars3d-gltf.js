@@ -225,12 +225,44 @@
 
   function finCode() { try { return (typeof S !== 'undefined' && S && S.fin) || 'g'; } catch (e) { return 'g'; } }
 
+  var repainted = {};
+  /* recolour a baked car texture: shading stays, hue/saturation come from the paint */
+  function repaint(tex, hex) {
+    try {
+      var img = tex && tex.image;
+      if (!img || !img.width) return tex;
+      var key = (tex.uuid || '') + '|' + hex;
+      if (repainted[key]) return repainted[key];
+      var c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      var g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      var col = '#' + ('000000' + (hex >>> 0).toString(16)).slice(-6);
+      g.globalCompositeOperation = 'color';
+      g.fillStyle = col;
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(img, 0, 0);
+      var t2 = new T.CanvasTexture(c);
+      t2.flipY = tex.flipY; t2.wrapS = tex.wrapS; t2.wrapT = tex.wrapT;
+      t2.encoding = tex.encoding; t2.needsUpdate = true;
+      repainted[key] = t2;
+      return t2;
+    } catch (e) { return tex; }
+  }
+
   function tint(holder, color) {
     var hex = toHex(color), f = finCode();
     if (holder.userData.fixCol != null) hex = holder.userData.fixCol;
     holder.userData.bodyMats.forEach(function (m) {
       if (!m || !m.color) return;
-      if (m.map) { if (holder.userData.fixCol == null) return; m.map = null; }
+      if (m.map) {
+        /* ستايل cars carry their paint in the baked texture, so a colour multiply
+           can only darken it. Repaint the texture instead: keep its shading and
+           detail, replace hue and saturation with the chosen colour. */
+        if (holder.userData.fixCol == null) { m.map = repaint(m.map, hex); m.needsUpdate = true; return; }
+        m.map = null;
+      }
       m.color.setHex(hex);
       if (m.metalness == null) return;
       if (f === 'm') { m.metalness = .05; m.roughness = .86; }
