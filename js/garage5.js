@@ -172,13 +172,16 @@
     nm.textContent = c.n;
     var gi = document.getElementById('g4img'), gcv = document.getElementById('g4cv');
     var cimg = (window.TKSIMG && /^img\/style\/(\w+)\.png$/.test(c.img || '') && TKSIMG[RegExp.$1]) || c.img;
-    if (gi && gcv) { if (cimg) { if (gi.getAttribute('src') !== cimg) gi.src = cimg; gi.style.display = 'block'; gcv.style.visibility = 'hidden'; } else { gi.style.display = 'none'; gcv.style.visibility = ''; } }
+    /* the card art is only the showroom look; while a colour or add-on panel is open
+       the live 3D car has to be on screen, otherwise the change is invisible */
+    var live = panel === 'paint' || panel === 'addons' || panel === 'designs';
+    if (gi && gcv) { if (cimg && !live) { if (gi.getAttribute('src') !== cimg) gi.src = cimg; gi.style.display = 'block'; gcv.style.visibility = 'hidden'; } else { gi.style.display = 'none'; gcv.style.visibility = ''; } }
     document.getElementById('g4cl').textContent = (L.indexOf(pv) + 1) + ' / ' + L.length + (c.cls ? ' · ' + c.cls : '');
     document.getElementById('g4coins').innerHTML = money(S.coins);
     document.getElementById('g4badge').innerHTML = eq ? '<span class="g4-pill ok">' + ic('check', 'gg') + ' عربيتك</span>'
       : own ? '<span class="g4-pill ok">' + ic('check', 'gg') + ' بتاعتك</span>'
         : '<span class="g4-pill gold">' + ic('gem', 'gc') + ' ' + c.p + '</span>';
-    var pt = document.querySelector('.g4-tool[data-a="paint"]'); if (pt) pt.style.display = c.img ? 'none' : '';
+    var pt = document.querySelector('.g4-tool[data-a="paint"]'); if (pt) pt.style.display = c.tex ? 'none' : '';
     var ct = cta(), btn = document.getElementById('g4cta');
     btn.className = 'g4-cta ' + ct.cls; btn.innerHTML = ct.txt; btn.dataset.act = ct.act;
     document.getElementById('g4tiers').innerHTML = TIERS.map(function (t) {
@@ -205,6 +208,9 @@
     if (id === 'g4paintsheet') id = 'paint';
     panel = id || null;
     var g = document.querySelector('.g4'); if (g) g.classList.toggle('panel-open', !!panel);
+    /* a panel means the live car must be on screen, not the card art */
+    var gi = document.getElementById('g4img'), gcv = document.getElementById('g4cv');
+    if (panel && gi && gcv) { gi.style.display = 'none'; gcv.style.visibility = ''; }
     if (panel !== 'addons' && Object.keys(PRE).length) clearPre();
     if (panel === 'addons' && cat !== 'sets') faceSlot(cat);
     if (panel) renderPanel();
