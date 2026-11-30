@@ -208,7 +208,141 @@
         holder.userData.bodyMats.push(m);
       });
     });
+    /* ستايل models come as one merged mesh: cut the wheels out so they can spin */
+    if (!holder.userData.wheels.length && String(cfg.f || '').indexOf('style/') === 0) {
+      try {
+        var ctr0 = bb.getCenter(new T.Vector3());
+        splitWheels(holder, holder, bb, sz, ctr0);
+      } catch (e) {}
+    }
     return holder;
+  }
+
+  /* the AI-built cars come as one merged mesh with no wheel nodes: cut the
+     wheel islands out of the body so they can spin */
+  function splitWheels(root, holder, bb, sz, ctr) {
+    var meshes = [];
+    root.traverse(function (o) { if (o.isMesh && o.geometry && o.geometry.index && o.geometry.attributes.position) meshes.push(o); });
+    meshes.forEach(function (m) {
+      /* two of the ستايل models ship non-indexed geometry; give them an index so the
+         islands can be walked (clone first: the cached scene shares this geometry) */
+      if (!m.geometry.index) {
+        m.geometry = m.geometry.clone();
+        var pc = m.geometry.attributes.position.count;
+        var ia = new (pc > 65535 ? Uint32Array : Uint16Array)(pc);
+        for (var q = 0; q < pc; q++) ia[q] = q;
+        m.geometry.setIndex(new T.BufferAttribute(ia, 1));
+      }
+      var geo = m.geometry, pos = geo.attributes.position, idx = geo.index;
+      var nV = pos.count, nT = idx.count / 3, i, t;
+      var par = new Int32Array(nV);
+      for (i = 0; i < nV; i++) par[i] = i;
+      function find(a) { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }
+      for (t = 0; t < nT; t++) {
+        var a = find(idx.getX(t * 3)), b = find(idx.getX(t * 3 + 1)), c = find(idx.getX(t * 3 + 2));
+        if (b !== a) par[b] = a;
+        var c2 = find(c), a2 = find(a); if (c2 !== a2) par[c2] = a2;
+      }
+      var groups = {}, r, k;
+      for (t = 0; t < nT; t++) { r = find(idx.getX(t * 3)); (groups[r] || (groups[r] = [])).push(t); }
+      var cands = [];
+      for (r in groups) {
+        var tris = groups[r], minx = 1e9, miny = 1e9, minz = 1e9, maxx = -1e9, maxy = -1e9, maxz = -1e9;
+        for (k = 0; k < tris.length; k++) for (var j = 0; j < 3; j++) {
+          var vi = idx.getX(tris[k] * 3 + j), x = pos.getX(vi), y = pos.getY(vi), z = pos.getZ(vi);
+          if (x < minx) minx = x; if (x > maxx) maxx = x;
+          if (y < miny) miny = y; if (y > maxy) maxy = y;
+          if (z < minz) minz = z; if (z > maxz) maxz = z;
+        }
+        var dx = maxx - minx, dy = maxy - miny, dz = maxz - minz;
+        var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, cz = (minz + maxz) / 2;
+        var maxd = Math.max(dx, dy, dz), mind = Math.min(dy, dz);
+        if (maxd > sz.z * .30 || maxd < sz.z * .02) continue;
+        if (Math.abs(cx - ctr.x) < sz.x * .25) continue;
+        if (cy > bb.min.y + sz.y * .45) continue;
+        if (mind < maxd * .55) continue;
+        cands.push({ tris: tris, cx: cx, cy: cy, cz: cz, d: maxd });
+      }
+      if (cands.length < 4) return;
+      var cl = {};
+      cands.forEach(function (c) {
+        var key = (c.cx > ctr.x ? 'R' : 'L') + (c.cz > ctr.z ? 'F' : 'B');
+        (cl[key] || (cl[key] = [])).push(c);
+      });
+      var keys = Object.keys(cl).filter(function (key) { return cl[key].length; });
+      if (keys.length < 4) return;
+      var counts = keys.map(function (key) { return cl[key].reduce(function (n, c) { return n + c.tris.length; }, 0); });
+      var cmax = Math.max.apply(null, counts), cmin = Math.min.apply(null, counts);
+      if (cmin < cmax * .4) return;
+      var wheelTris = {}, centres = {}, radii = {};
+      keys.forEach(function (key) {
+        var list = cl[key], wx = 0, wy = 0, wz = 0, wt = 0;
+        list.forEach(function (c) {
+          var wgt = c.d * c.d;
+          wx += c.cx * wgt; wy += c.cy * wgt; wz += c.cz * wgt; wt += wgt;
+        });
+        var c3 = { x: wx / wt, y: wy / wt, z: wz / wt };
+        centres[key] = c3;
+        /* the island can carry a slice of the wheel arch; keep only the round part:
+           the median vertex radius is the tyre, the arch sits further out */
+        var rr = [];
+        list.forEach(function (c) {
+          c.tris.forEach(function (tt) {
+            for (var j = 0; j < 3; j++) {
+              var vi = idx.getX(tt * 3 + j);
+              var dx = pos.getX(vi) - c3.x, dy = pos.getY(vi) - c3.y;
+              rr.push(Math.sqrt(dx * dx + dy * dy));
+            }
+          });
+        });
+        rr.sort(function (a, b) { return a - b; });
+        var med = rr[Math.floor(rr.length * .5)] || 0;
+        var cut = med * 1.18;
+        radii[key] = med;
+        list.forEach(function (c) {
+          c.tris.forEach(function (tt) {
+            var ok = true;
+            for (var j = 0; j < 3; j++) {
+              var vi = idx.getX(tt * 3 + j);
+              var dx = pos.getX(vi) - c3.x, dy = pos.getY(vi) - c3.y;
+              if (Math.sqrt(dx * dx + dy * dy) > cut) { ok = false; break; }
+            }
+            if (ok) wheelTris[tt] = 1;
+          });
+        });
+      });
+      var keep = [], t2;
+      for (t2 = 0; t2 < nT; t2++) if (!wheelTris[t2]) { keep.push(idx.getX(t2 * 3), idx.getX(t2 * 3 + 1), idx.getX(t2 * 3 + 2)); }
+      var bodyIdx = new (nV > 65535 ? Uint32Array : Uint16Array)(keep.length);
+      bodyIdx.set(keep);
+      var bodyGeo = geo.clone();
+      bodyGeo.setIndex(new T.BufferAttribute(bodyIdx, 1));
+      m.geometry = bodyGeo;
+      var count = 0;
+      keys.forEach(function (key) {
+        var list = cl[key], tris = [];
+        list.forEach(function (c) {
+          c.tris.forEach(function (tt) { if (wheelTris[tt]) tris.push(tt); });
+        });
+        if (!tris.length) return;
+        var sub = [];
+        tris.forEach(function (tt) { sub.push(idx.getX(tt * 3), idx.getX(tt * 3 + 1), idx.getX(tt * 3 + 2)); });
+        var gi = new (nV > 65535 ? Uint32Array : Uint16Array)(sub.length);
+        gi.set(sub);
+        var wg = geo.clone();
+        wg.setIndex(new T.BufferAttribute(gi, 1));
+        var c3 = centres[key];
+        wg.translate(-c3.x, -c3.y, -c3.z);
+        var wm = new T.Mesh(wg, m.material);
+        wm.castShadow = true;
+        var grp = new T.Group();
+        grp.name = 'wheel_' + (count++);
+        grp.position.set(c3.x, c3.y, c3.z);
+        grp.add(wm);
+        m.parent.add(grp);
+        holder.userData.wheels.push(grp);
+      });
+    });
   }
 
   function toHex(c) {
