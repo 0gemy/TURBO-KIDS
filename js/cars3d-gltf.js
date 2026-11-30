@@ -475,6 +475,16 @@ function addGlow(m,slot,fz,F,def){
     });
   });
 
+  /* back online after an offline session: fetch whatever car still failed to load */
+  window.addEventListener('online', function () {
+    MODELS.forEach(function (m) {
+      if (!cache[m.f]) load('', m.f, function (src) {
+        cache[m.f] = src;
+        try { if (typeof applyCar === 'function') applyCar(); } catch (e) {}
+      });
+    });
+  });
+
   /* add-ons live in the garage now: drop the old shop add-on + underglow items */
   function stripShop() {
     try {
