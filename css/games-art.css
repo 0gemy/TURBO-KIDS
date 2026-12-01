@@ -1,0 +1,40 @@
+/* mini-game art: balloons, counting, colors */
+.qg-opts.bal{gap:6px 10px}
+.qg-opts.bal .qg-o{background:none!important;border:0!important;box-shadow:none!important;padding:0;min-width:0;width:clamp(78px,24vw,100px);height:clamp(112px,34vw,140px);position:relative;color:#fff;animation:tkfloat 2.4s ease-in-out var(--d,0s) infinite alternate;-webkit-tap-highlight-color:transparent;transform-origin:50% 40%}
+.qg-opts.bal .qg-o:active{transform:scale(.96)}
+.qg-opts.bal .bal-w{display:block;width:100%;height:100%;position:relative;pointer-events:none}
+.qg-opts.bal .bsv{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 5px #0002)}
+.qg-opts.bal .bal-w b{position:absolute;left:0;right:0;top:25%;font:800 clamp(28px,9vw,40px) Cairo,sans-serif;color:#fff;text-shadow:0 2px 0 #0004,0 0 6px #0003;text-align:center}
+.qg-opts.bal .bal-w b.en{font-family:Poppins,sans-serif}
+@keyframes tkfloat{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-10px) rotate(2deg)}}
+.qg-opts.bal .qg-o.good,.qg-opts.bal .qg-o.popped{animation:tkpop .28s ease-out forwards;transform:none}
+@keyframes tkpop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1.5);opacity:0}}
+.qg-opts.bal .qg-o.bad{opacity:.5;filter:grayscale(.5)}
+.qg-opts.bal .qg-o.wob{animation:tkwob .45s ease}
+@keyframes tkwob{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.tk-shard{position:fixed;z-index:99999;width:10px;height:14px;border-radius:3px 7px 3px 7px;pointer-events:none;animation:tkshard .65s ease-out forwards}
+@keyframes tkshard{from{transform:translate(-50%,-50%) rotate(0);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 30px)) rotate(var(--rot));opacity:0}}
+.cnt-art{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:340px;margin:6px auto}
+.cnt-i{display:inline-block;animation:tkin .35s ease-out both}
+.cnt-i .osv{width:clamp(40px,12vw,54px);height:clamp(40px,12vw,54px);display:block;filter:drop-shadow(0 3px 2px #0002)}
+@keyframes tkin{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1)}}
+.qg-opts.numb .qg-o{font-family:Poppins,Cairo,sans-serif;font-size:42px;border-radius:50%;min-width:84px;min-height:84px;padding:0}
+.blob-w{display:flex;justify-content:center}.blob{width:clamp(110px,34vw,150px);height:auto;animation:tkbounce 1.4s ease-in-out infinite alternate}
+@keyframes tkbounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-6px) scale(1.04,.97)}}
+.qg-opts.clrs .qg-o{display:flex;align-items:center;gap:10px;min-width:118px;font-size:22px}
+.clr-dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0002,inset 0 -4px 0 #0002;flex:none}
+@media(prefers-reduced-motion:reduce){.qg-opts.bal .qg-o,.blob{animation:none}}
+/* wheel + chests */
+.wh{filter:drop-shadow(0 10px 14px #0005)}
+.wh-p{top:-14px!important;border-left-width:15px!important;border-right-width:15px!important;border-top:30px solid #ef4444!important;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 3px #0005)!important}
+.wh.spinning .wbl{animation-duration:.25s}
+.wh{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chest{width:100%;max-width:92px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 4px 3px #0004)}
+.bx-i.big .chest{max-width:150px}.bx-burst .chest{max-width:140px}
+.chest .lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .35s ease-out}
+.chest.open .lid{transform:rotate(-32deg)}
+.chest.open .glow circle{opacity:.9;fill:#fde047;filter:blur(6px)}
+.bx-i.big.shake2 .chest{animation:tkshk .12s linear 4}
+@keyframes tkshk{50%{transform:rotate(4deg)}0%,100%{transform:rotate(-4deg)}}
+.bx-coin{position:fixed;z-index:99999;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7ad,#f59e0b);border:2px solid #b45309;pointer-events:none;animation:tkcoin 1s ease-out forwards}
+@keyframes tkcoin{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}60%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 120px)) scale(.8);opacity:0}}
