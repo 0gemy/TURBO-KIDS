@@ -9,7 +9,8 @@
 @keyframes tkfloat{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-10px) rotate(2deg)}}
 .qg-opts.bal .qg-o.good,.qg-opts.bal .qg-o.popped{animation:tkpop .28s ease-out forwards;transform:none}
 @keyframes tkpop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1.5);opacity:0}}
-.qg-opts.bal .qg-o.bad{opacity:.5;filter:grayscale(.5)}
+.qg-opts.bal .qg-o.bad{opacity:.85;filter:grayscale(.45);animation:tkwob .45s ease}
+.qg-opts.bal .qg-o.bad::after{content:"";position:absolute;left:50%;top:6%;width:62%;aspect-ratio:1;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27%23ef4444%27 stroke=%27%23fff%27 stroke-width=%274%27/%3E%3Cpath d=%27M20 20L44 44M44 20L20 44%27 stroke=%27%23fff%27 stroke-width=%278%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 2px %230006);pointer-events:none}
 .qg-opts.bal .qg-o.wob{animation:tkwob .45s ease}
 @keyframes tkwob{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-5deg)}40%{transform:translateX(9px) rotate(5deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .tk-shard{position:fixed;z-index:99999;width:10px;height:14px;border-radius:3px 7px 3px 7px;pointer-events:none;animation:tkshard .65s ease-out forwards}
@@ -38,3 +39,24 @@
 @keyframes tkshk{50%{transform:rotate(4deg)}0%,100%{transform:rotate(-4deg)}}
 .bx-coin{position:fixed;z-index:99999;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7ad,#f59e0b);border:2px solid #b45309;pointer-events:none;animation:tkcoin 1s ease-out forwards}
 @keyframes tkcoin{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}60%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 120px)) scale(.8);opacity:0}}
+/* all games: pictures, tiles, memory cards */
+.te{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;animation:tkin .3s ease-out both;-webkit-user-drag:none;user-select:none}
+.qg-head .big .te{width:1.05em;height:1.05em;filter:drop-shadow(0 4px 3px #0003)}
+.gm-i .te{width:1.15em;height:1.15em}
+.gm-card{transition:transform .15s}.gm-card:active{transform:translateY(3px) scale(.97)}
+.qg-opts.pics .qg-o .te{width:1em;height:1em;filter:drop-shadow(0 3px 2px #0003)}
+.shp-w{display:flex;justify-content:center}.shp{width:clamp(100px,30vw,140px);height:auto;filter:drop-shadow(0 4px 3px #0002);animation:tkbounce 1.4s ease-in-out infinite alternate}
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,380px);margin:0 auto}
+.mc{perspective:600px;border:0;background:none;padding:0;aspect-ratio:3/4;position:relative;-webkit-tap-highlight-color:transparent}
+.mc-i{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s}
+.mc.up .mc-i,.mc.ok .mc-i{transform:rotateY(180deg)}
+.mc-b,.mc-f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #fff;box-shadow:0 4px 0 #0003,0 8px 14px #0002}
+.mc-b{background:linear-gradient(#7dd3fc,#2563eb);font-size:clamp(30px,9vw,44px)}
+.mc-f{background:linear-gradient(#fff,#e0f2fe);transform:rotateY(180deg);font:800 clamp(34px,10vw,48px) Cairo,sans-serif;color:#0c2748}
+.mc.ok .mc-f{background:linear-gradient(#bbf7d0,#4ade80);animation:tkpulse .4s ease}
+.mc.wob{animation:tkwob .45s ease}
+@keyframes tkpulse{50%{transform:rotateY(180deg) scale(1.08)}}
+#gp .lv{border:3px solid #fff;background:linear-gradient(#fff,#e0f2fe);box-shadow:0 5px 0 #7aa7c7,0 9px 14px #0002;border-radius:22px}
+#gp .lv:active{transform:translateY(3px)}
+#gp canvas#tc,#gp canvas#pc{border:4px solid #fff;box-shadow:0 6px 0 #7aa7c7,0 12px 18px #0002}
+.mc-b .te{width:1.5em;height:1.5em}.mc-f .te{width:1.1em;height:1.1em}
