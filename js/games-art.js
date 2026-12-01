@@ -35,6 +35,7 @@ for(var i=0;i<12;i++){var p=D.createElement('i');p.className='tk-shard';var a=Ma
 p.style.cssText='left:'+cx+'px;top:'+cy+'px;background:'+col+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;--rot:'+(Math.random()*360|0)+'deg';D.body.appendChild(p);setTimeout(function(q){return function(){q.remove()}}(p),700)}}
 D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.qg-opts.bal .qg-o');if(!b||b.disabled||b.classList.contains('good')||b.classList.contains('popped'))return;
 if(+b.dataset.i===window.__tkOk){b.classList.add('popped');popSound();shards(b,b.dataset.col||'#fff')}else{b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob')}},true);
+window.TKArt={defs:defs,PAL:PAL,shade:shade,balloonSvg:balloonSvg,objSvg:objSvg,OKEYS:OKEYS,blobSvg:blobSvg,popSound:popSound,shards:shards};
 function balloonGame(lang,again,letters,rounds){quiz({lang:lang,again:again,rounds:rounds,gen:function(){defs();var t=letters[rn(letters.length)],o=pickN(letters,5,function(x){return x===t});o.push(t);var s=shuf(o),ok=s.indexOf(t);window.__tkOk=ok;var en=lang==='en';
 return{head:'<div class="big">'+t+'</div><small>'+(en?'Pop the balloon with this letter':'اضغط على البالونة اللي عليها هذا الحرف')+'</small>',say:t,opts:s.map(function(x,i){var c=PAL[i%6];return '<span class="bal-w" data-col="'+c+'" style="--d:'+(i*.25)+'s">'+balloonSvg(c)+'<b class="'+(en?'en':'')+'">'+x+'</b></span>'}),ok:ok,cls:'bal'}}})}
 window.balloons=function(){balloonGame('ar',window.balloons,LET,8)};
