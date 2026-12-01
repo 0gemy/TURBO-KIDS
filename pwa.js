@@ -35,10 +35,10 @@
   // ---- install prompt ----
   var deferred=window.__tkBip||null;
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;sync()});
-  addEventListener('appinstalled',function(){deferred=null;window.__tkInst=1;try{localStorage.setItem(KEY,'installed')}catch(e){}sync();toast('تم تثبيت اللعبة على جهازك')});
+  addEventListener('appinstalled',function(){deferred=null;window.__tkInst=1;sync();toast('تم تثبيت اللعبة على جهازك')});
 
-  function installed(){if(standalone()||window.__tkInst)return true;try{return localStorage.getItem(KEY)==='installed'}catch(e){return false}}
-  function dismissed(){try{var v=localStorage.getItem(KEY);if(v==='installed')return true;var t=+v;return !!t&&Date.now()-t<14*DAY}catch(e){return false}}
+  function installed(){return standalone()||window.__tkInst===1}
+  function dismissed(){try{var t=+localStorage.getItem(KEY);return !!t&&Date.now()-t<14*DAY}catch(e){return false}}
 
   // ---- "how to install" card ----
   function how(){
@@ -68,7 +68,7 @@
       var d=deferred;deferred=null;
       try{d.prompt()}catch(e){how();return}
       if(d.userChoice)d.userChoice.then(function(r){
-        if(r&&r.outcome==='accepted'){try{localStorage.setItem(KEY,'installed')}catch(e){}toast('تم تثبيت اللعبة على جهازك')}
+        if(r&&r.outcome==='accepted'){toast('تم قبول طلب التثبيت، أكمل الخطوات على جهازك')}
         else{try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}
         sync();
       }).catch(function(){});
